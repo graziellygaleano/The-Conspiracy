@@ -18,21 +18,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from config import ARQUIVO_ARTIGOS, ARTIGOS_STATS_JSON, ARTIGOS_TRATADOS_CSV, criar_pastas
 from posts.tratar import detectar_vacinas
 
-# Nomes comuns de colunas em bases como PubMed, OpenAlex, Crossref, Scopus/Bibliometrix e Kaggle
+# Nomes comuns de colunas em bases como OpenAlex, PubMed, Crossref e Kaggle
 COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
-    "doi": ("doi", "di", "article_doi", "pmid", "id"),
-    "title": ("title", "ti", "titulo", "article_title", "paper_title", "name"),
+    "doi": ("doi", "article_doi", "pmid", "id"),
+    "title": ("title", "titulo", "article_title", "paper_title", "name"),
     "publication_date": (
         "publication_date", "pub_date", "date", "published_at",
-        "data_publicacao", "publish_time", "publication_year", "year", "py",
+        "data_publicacao", "publish_time", "publication_year", "year",
     ),
-    "journal": ("journal", "so", "source title", "periodico", "journal_name", "venue", "journal/book", "source"),
-    "authors": ("authors", "au", "autores", "author", "creators"),
-    "abstract": ("abstract", "ab", "resumo", "summary", "description"),
-    "keywords": ("keywords", "de", "author keywords", "palavras_chave", "mesh_terms", "tags", "topics"),
+    "journal": ("journal", "periodico", "journal_name", "venue", "source", "journal/book"),
+    "authors": ("authors", "autores", "author", "creators"),
+    "abstract": ("abstract", "resumo", "summary", "description"),
+    "keywords": ("keywords", "palavras_chave", "mesh_terms", "tags", "topics"),
     "vaccine_mentioned": ("vaccine_mentioned", "vaccine", "vacina", "vaccines"),
     "efficacy_reported": ("efficacy_reported", "efficacy", "eficacia", "effectiveness"),
-    "study_type": ("study_type", "dt", "document type", "tipo_estudo", "publication_type", "type"),
+    "study_type": ("study_type", "tipo_estudo", "publication_type", "type"),
     "thematic_axis": ("thematic_axis", "eixo_tematico", "theme", "topic"),
 }
 
@@ -133,13 +133,11 @@ def ler_planilha_artigos(input_path: Path) -> pd.DataFrame:
     suffix = input_path.suffix.lower()
     if suffix == ".csv":
         return pd.read_csv(input_path, low_memory=False)
-    if suffix in (".xlsx", ".xls"):
-        return pd.read_excel(input_path)
     if suffix == ".jsonl":
         return pd.read_json(input_path, lines=True)
     if suffix == ".json":
         return pd.read_json(input_path)
-    raise ValueError(f"Formato não suportado ({suffix}). Use .csv, .xlsx, .xls, .json ou .jsonl.")
+    raise ValueError(f"Formato não suportado ({suffix}). Use .csv, .json ou .jsonl.")
 
 
 def normalizar_artigos(df: pd.DataFrame, source_name: str) -> pd.DataFrame:
