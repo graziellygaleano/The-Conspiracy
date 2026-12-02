@@ -123,17 +123,31 @@ def consultar_pagina(
         f"{API_URL}?{params}",
         headers={"User-Agent": "TheConspiracyBD2/1.0 (IFSP Jacarei)"},
     )
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        if exc.code == 401:
-            raise SystemExit(
-                "Erro 401 (Unauthorized) no OpenAlex: a paginação exigiu API key.\n"
-                "Crie uma chave gratuita em https://openalex.org/settings/api e adicione "
-                "OPENALEX_API_KEY=sua_chave no arquivo .env (ou passe --api-key sua_chave)."
-            ) from exc
-        raise
+    for tentativa in range(6):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            if exc.code == 401:
+                raise SystemExit(
+                    "Erro 401 (Unauthorized) no OpenAlex: a paginação exigiu API key.\n"
+                    "Crie uma chave gratuita em https://openalex.org/settings/api e adicione "
+                    "OPENALEX_API_KEY=sua_chave no arquivo .env (ou passe --api-key sua_chave)."
+                ) from exc
+            if exc.code == 429 and tentativa < 5:
+                try:
+                    espera = max(1.0, float(exc.headers.get("Retry-After", "1")))
+                except (TypeError, ValueError):
+                    espera = 1.0
+                print(f"Limite temporário do OpenAlex (429); aguardando {espera:g}s para tentar novamente.")
+                time.sleep(espera)
+                continue
+            if exc.code in (502, 503, 504) and tentativa < 5:
+                espera = min(2 ** tentativa, 30)
+                print(f"OpenAlex respondeu {exc.code}; nova tentativa em {espera}s.")
+                time.sleep(espera)
+                continue
+            raise
 
 
 def baixar_artigos(
@@ -200,7 +214,8 @@ def baixar_artigos(
             if pagina > 50:  # limite de 10.000 itens na paginação por página
                 break
 
-        time.sleep(0.15)
+        # A busca booleana usa o limite mais restrito da API sem chave.
+        time.sleep(1.1 if not api_key else 0.15)
 
     saida_csv.parent.mkdir(parents=True, exist_ok=True)
     with saida_csv.open("w", encoding="utf-8-sig", newline="") as fh:

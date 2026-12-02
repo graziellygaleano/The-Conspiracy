@@ -12,6 +12,11 @@ dados/reais/*
 !dados/reais/.gitkeep
 dados/tratados/
 outputs/
+*.db
+*.db-wal
+*.db-shm
+*.duckdb
+*.duckdb.wal
 
 
 

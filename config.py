@@ -40,6 +40,9 @@ POSTS_STATS_JSON = TRATADOS_DIR / "posts_stats.json"
 ARTIGOS_FILTRADOS_CSV = TRATADOS_DIR / "artigos_filtrados.csv"
 ARTIGOS_STATS_JSON = TRATADOS_DIR / "artigos_stats.json"
 
+# --- Data Mart analítico local (DuckDB - Esquema Estrela) ---
+DUCKDB_PATH = _resolver_caminho("DUCKDB_PATH", "the_conspiracy_dm.duckdb")
+
 
 @dataclass(frozen=True)
 class MySQLConfig:
