@@ -23,8 +23,8 @@ def ler_resumo(caminho: Path, comando: str) -> dict:
 def main() -> None:
     criar_pastas()
     resumo = {
-        "posts": ler_resumo(POSTS_STATS_JSON, "python posts/tratar.py"),
-        "artigos": ler_resumo(ARTIGOS_STATS_JSON, "python artigos/tratar.py"),
+        "posts": ler_resumo(POSTS_STATS_JSON, "python posts/filtrar.py"),
+        "artigos": ler_resumo(ARTIGOS_STATS_JSON, "python artigos/filtrar.py"),
     }
     ARQUIVO_RESUMO.write_text(json.dumps(resumo, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Resumo salvo em: {ARQUIVO_RESUMO}")

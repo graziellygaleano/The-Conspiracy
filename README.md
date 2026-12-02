@@ -25,11 +25,15 @@ Para baixar os artigos científicos do OpenAlex no período dos tweets (`2020-12
 python artigos/baixar_openalex.py
 ```
 
-Execução local (usando os arquivos tratados em `dados/tratados/`):
+Execução local (usando os arquivos tratados e filtrados em `dados/tratados/`):
 
 ```powershell
 python posts/tratar.py
+python posts/filtrar.py
+
 python artigos/tratar.py
+python artigos/filtrar.py
+
 python analise/correlacao.py
 python analise/resumo.py
 ```
@@ -38,9 +42,11 @@ Execução completa com MongoDB e MySQL ativos:
 
 ```powershell
 python posts/tratar.py
+python posts/filtrar.py
 python posts/enviar_mongo.py
 
 python artigos/tratar.py
+python artigos/filtrar.py
 python artigos/enviar_mysql.py
 
 python analise/correlacao.py --bancos

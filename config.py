@@ -30,10 +30,14 @@ def _resolver_caminho(env_var: str, default_relative: str) -> Path:
 ARQUIVO_POSTS = _resolver_caminho("ARQUIVO_POSTS", "dados/exemplo/posts_exemplo.csv")
 ARQUIVO_ARTIGOS = _resolver_caminho("ARQUIVO_ARTIGOS", "dados/exemplo/artigos_exemplo.csv")
 
-# --- Arquivos gerados após o tratamento ---
-POSTS_TRATADOS_JSON = TRATADOS_DIR / "posts_tratados.json"
-POSTS_STATS_JSON = TRATADOS_DIR / "posts_stats.json"
+# --- Arquivos gerados após o tratamento (limpeza e padronização) ---
+POSTS_TRATADOS_CSV = TRATADOS_DIR / "posts_tratados.csv"
 ARTIGOS_TRATADOS_CSV = TRATADOS_DIR / "artigos_tratados.csv"
+
+# --- Arquivos gerados após o filtro e extração de variáveis ---
+POSTS_FILTRADOS_JSON = TRATADOS_DIR / "posts_filtrados.json"
+POSTS_STATS_JSON = TRATADOS_DIR / "posts_stats.json"
+ARTIGOS_FILTRADOS_CSV = TRATADOS_DIR / "artigos_filtrados.csv"
 ARTIGOS_STATS_JSON = TRATADOS_DIR / "artigos_stats.json"
 
 

@@ -11,20 +11,20 @@ from typing import Any
 # Permite rodar direto via `python posts/enviar_mongo.py`
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from config import POSTS_TRATADOS_JSON, MongoConfig
+from config import POSTS_FILTRADOS_JSON, MongoConfig
 
 
 def enviar_para_mongo(
-    json_path: Path = POSTS_TRATADOS_JSON,
+    json_path: Path = POSTS_FILTRADOS_JSON,
     mongo_cfg: MongoConfig | None = None,
     replace_collection: bool = False,
     dry_run: bool = False,
 ) -> dict[str, Any]:
-    """Lê o JSON tratado e carrega no MongoDB (ou apenas valida se dry_run=True)."""
+    """Lê o JSON filtrado e carrega no MongoDB (ou apenas valida se dry_run=True)."""
     if not json_path.exists():
         raise FileNotFoundError(
-            f"Arquivo de posts tratados não encontrado: {json_path}. "
-            "Execute `python posts/tratar.py` primeiro."
+            f"Arquivo de posts filtrados não encontrado: {json_path}. "
+            "Execute `python posts/tratar.py` e `python posts/filtrar.py` primeiro."
         )
 
     documents: list[dict[str, Any]] = json.loads(json_path.read_text(encoding="utf-8"))
@@ -84,7 +84,7 @@ def enviar_para_mongo(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Envia os posts tratados para o MongoDB.")
-    parser.add_argument("--input", type=Path, default=POSTS_TRATADOS_JSON, help="JSON de posts tratados.")
+    parser.add_argument("--input", type=Path, default=POSTS_FILTRADOS_JSON, help="JSON de posts filtrados.")
     parser.add_argument("--replace", action="store_true", help="Limpa a coleção antes de inserir.")
     parser.add_argument("--dry-run", action="store_true", help="Valida o JSON sem conectar ao MongoDB.")
     args = parser.parse_args()

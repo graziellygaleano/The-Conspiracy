@@ -13,7 +13,7 @@ import pandas as pd
 # Permite rodar direto via `python artigos/enviar_mysql.py`
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from config import ARTIGOS_TRATADOS_CSV, SQL_SCHEMA_PATH, MySQLConfig
+from config import ARTIGOS_FILTRADOS_CSV, SQL_SCHEMA_PATH, MySQLConfig
 
 COLUMNS = [
     "doi", "title", "publication_date", "publication_month", "journal",
@@ -43,16 +43,16 @@ def aplicar_schema(cfg: MySQLConfig, schema_path: Path = SQL_SCHEMA_PATH) -> Non
 
 
 def enviar_para_mysql(
-    csv_path: Path = ARTIGOS_TRATADOS_CSV,
+    csv_path: Path = ARTIGOS_FILTRADOS_CSV,
     mysql_cfg: MySQLConfig | None = None,
     init_schema: bool = True,
     dry_run: bool = False,
 ) -> dict[str, Any]:
-    """Lê o CSV de artigos tratados e faz upsert na tabela scientific_articles."""
+    """Lê o CSV de artigos filtrados e faz upsert na tabela scientific_articles."""
     if not csv_path.exists():
         raise FileNotFoundError(
-            f"Arquivo de artigos tratados não encontrado: {csv_path}. "
-            "Execute `python artigos/tratar.py` primeiro."
+            f"Arquivo de artigos filtrados não encontrado: {csv_path}. "
+            "Execute `python artigos/tratar.py` e `python artigos/filtrar.py` primeiro."
         )
 
     df = pd.read_csv(csv_path, low_memory=False)
@@ -121,7 +121,7 @@ def enviar_para_mysql(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Envia os artigos tratados para o MySQL.")
-    parser.add_argument("--input", type=Path, default=ARTIGOS_TRATADOS_CSV, help="CSV de artigos tratados.")
+    parser.add_argument("--input", type=Path, default=ARTIGOS_FILTRADOS_CSV, help="CSV de artigos filtrados.")
     parser.add_argument("--init-schema-only", action="store_true", help="Apenas aplica sql/schema.sql.")
     parser.add_argument("--dry-run", action="store_true", help="Valida o CSV sem conectar ao MySQL.")
     args = parser.parse_args()
