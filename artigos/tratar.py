@@ -1,5 +1,3 @@
-"""Tratamento básico da planilha de artigos: padronização de colunas, datas, nulos e duplicatas."""
-
 from __future__ import annotations
 
 import argparse
@@ -16,7 +14,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from config import ARQUIVO_ARTIGOS, ARTIGOS_TRATADOS_CSV, criar_pastas
 
-# Nomes comuns de colunas em bases como OpenAlex, PubMed, Crossref e Kaggle
 COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
     "doi": ("doi", "article_doi", "pmid", "id"),
     "title": ("title", "titulo", "article_title", "paper_title", "name"),
@@ -83,7 +80,6 @@ def _texto_ou_nulo(row: pd.Series, col: str | None, limite: int | None = None) -
 
 
 def padronizar_artigos(df: pd.DataFrame, source_name: str) -> pd.DataFrame:
-    """Padroniza colunas, converte datas, gera DOI quando ausente e remove duplicatas."""
     if df.empty:
         return pd.DataFrame()
 
@@ -136,7 +132,6 @@ def tratar_artigos(
     input_path: Path = ARQUIVO_ARTIGOS,
     output_csv: Path = ARTIGOS_TRATADOS_CSV,
 ) -> dict[str, Any]:
-    """Lê a planilha bruta de artigos, padroniza colunas/datas e salva o CSV tratado."""
     criar_pastas()
     raw_df = ler_planilha_artigos(input_path)
     norm_df = padronizar_artigos(raw_df, source_name=input_path.name)

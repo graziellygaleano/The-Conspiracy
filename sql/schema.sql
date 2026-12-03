@@ -1,10 +1,3 @@
--- ============================================================================
--- Schema Relacional (MySQL 8.0) - Metadados de Artigos Científicos
--- Projeto: The Conspiracy (Banco de Dados 2 - IFSP Jacareí)
--- Objetivo: Armazenar metadados estruturados de publicações científicas sobre
--- vacinas contra COVID-19 e sua eficácia para correlação com postagens no X.
--- ============================================================================
-
 CREATE DATABASE IF NOT EXISTS conspiracy_db
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
@@ -37,10 +30,8 @@ CREATE TABLE IF NOT EXISTS scientific_articles (
     FULLTEXT KEY ft_articles_text (title, abstract, keywords)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Migração idempotente para bases existentes: listas de autores podem exceder TEXT.
 ALTER TABLE scientific_articles MODIFY COLUMN authors LONGTEXT NULL;
 
--- View de resumo mensal para cruzamento temporal rápido com o MongoDB via Pandas
 CREATE OR REPLACE VIEW vw_articles_monthly_summary AS
 SELECT
     publication_month,

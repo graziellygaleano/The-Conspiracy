@@ -1,5 +1,3 @@
-"""Cria o schema e envia os artigos tratados (CSV) para o MySQL."""
-
 from __future__ import annotations
 
 import argparse
@@ -10,7 +8,6 @@ from typing import Any
 
 import pandas as pd
 
-# Permite rodar direto via `python artigos/enviar_mysql.py`
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from config import ARTIGOS_FILTRADOS_CSV, SQL_SCHEMA_PATH, MySQLConfig
@@ -23,7 +20,6 @@ COLUMNS = [
 
 
 def aplicar_schema(cfg: MySQLConfig, schema_path: Path = SQL_SCHEMA_PATH) -> None:
-    """Executa sql/schema.sql para criar banco, tabela, índices e view."""
     import mysql.connector
 
     sql_text = schema_path.read_text(encoding="utf-8")
@@ -48,7 +44,6 @@ def enviar_para_mysql(
     init_schema: bool = True,
     dry_run: bool = False,
 ) -> dict[str, Any]:
-    """Lê o CSV de artigos filtrados e faz upsert na tabela scientific_articles."""
     if not csv_path.exists():
         raise FileNotFoundError(
             f"Arquivo de artigos filtrados não encontrado: {csv_path}. "

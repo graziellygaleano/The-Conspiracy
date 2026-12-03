@@ -1,5 +1,3 @@
-"""Baixa metadados de artigos científicos sobre vacinas da COVID-19 via API do OpenAlex."""
-
 from __future__ import annotations
 
 import argparse
@@ -14,7 +12,6 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-# Permite rodar direto via `python artigos/baixar_openalex.py`
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from config import REAIS_DIR, criar_pastas
@@ -47,7 +44,6 @@ COLUNAS_CSV = [
 
 
 def reconstruir_resumo(indice_invertido: dict[str, list[int]] | None) -> str:
-    """Converte o abstract_inverted_index do OpenAlex em texto contínuo."""
     if not indice_invertido:
         return ""
     posicoes: list[tuple[int, str]] = []
@@ -59,7 +55,6 @@ def reconstruir_resumo(indice_invertido: dict[str, list[int]] | None) -> str:
 
 
 def extrair_registro(obra: dict[str, Any]) -> dict[str, str]:
-    """Extrai os campos padronizados de um item retornado pela API."""
     doi = (obra.get("doi") or "").replace("https://doi.org/", "").strip()
     titulo = (obra.get("title") or "").strip()
     data_pub = (obra.get("publication_date") or "").strip()
@@ -105,7 +100,6 @@ def consultar_pagina(
     por_pagina: int = 200,
     api_key: str = "",
 ) -> dict[str, Any]:
-    """Faz uma requisição GET paginada para a API do OpenAlex."""
     query: dict[str, Any] = {
         "filter": filtro,
         "per-page": por_pagina,
@@ -159,7 +153,6 @@ def baixar_artigos(
     busca: str = BUSCA_PADRAO,
     api_key: str = "",
 ) -> dict[str, Any]:
-    """Baixa artigos do OpenAlex no período definido e grava em CSV."""
     criar_pastas()
     filtros = [
         f"from_publication_date:{data_inicio}",
@@ -211,10 +204,9 @@ def baixar_artigos(
                 break
         else:
             pagina += 1
-            if pagina > 50:  # limite de 10.000 itens na paginação por página
+            if pagina > 50:
                 break
 
-        # A busca booleana usa o limite mais restrito da API sem chave.
         time.sleep(1.1 if not api_key else 0.15)
 
     saida_csv.parent.mkdir(parents=True, exist_ok=True)

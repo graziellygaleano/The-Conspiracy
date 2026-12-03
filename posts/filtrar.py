@@ -1,5 +1,3 @@
-"""Filtra posts conspiracionistas e extrai variáveis de pesquisa (vacinas, tecnologias, termos técnicos e engajamento)."""
-
 from __future__ import annotations
 
 import argparse
@@ -16,7 +14,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from config import POSTS_FILTRADOS_JSON, POSTS_STATS_JSON, POSTS_TRATADOS_CSV, criar_pastas
 
-# Categorias de narrativas conspiracionistas
 CONSPIRACY_PATTERNS: dict[str, re.Pattern[str]] = {
     "5g_microchip": re.compile(
         r"(?:"
@@ -102,7 +99,6 @@ CONSPIRACY_PATTERNS: dict[str, re.Pattern[str]] = {
     ),
 }
 
-# Falsos positivos científicos, expressões idiomáticas ou spam
 FALSE_POSITIVE_PATTERNS: list[re.Pattern[str]] = [
     re.compile(r"\bshedding\s+tears\b", re.IGNORECASE),
     re.compile(r"\bsheds?\s+(?:more\s+)?light\b", re.IGNORECASE),
@@ -112,7 +108,6 @@ FALSE_POSITIVE_PATTERNS: list[re.Pattern[str]] = [
     re.compile(r"\b(?:buy\s+now|shop\s+now|order\s+now|\brs\s*\d+|earphone)\b", re.IGNORECASE),
 ]
 
-# Sarcasmo óbvio, humor pró-vacina e checagem de fatos
 SARCASM_OR_DEBUNK_PATTERNS: list[re.Pattern[str]] = [
     re.compile(r"\b(?:zombie|haven't turned|no 5g chip|cell phone reception|burp|galaxy|kidding|joke)\b", re.IGNORECASE),
     re.compile(r"(?:^|\s)/s(?:\s|$)", re.IGNORECASE),
@@ -184,12 +179,10 @@ TERMOS_TECNICOS: dict[str, re.Pattern[str]] = {
 
 
 def detectar_vacinas(text: str) -> list[str]:
-    """Identifica fabricantes/vacinas de COVID-19 mencionadas no texto."""
     return [brand for brand, pattern in VACCINE_BRAND_PATTERNS.items() if pattern.search(text or "")]
 
 
 def detectar_tecnologias(text: str, vacinas: list[str] | None = None) -> list[str]:
-    """Identifica tecnologias de vacina citadas (por fabricante ou por termo) no texto."""
     tecnologias: list[str] = []
     for vacina in vacinas or []:
         tec = TECNOLOGIA_POR_VACINA.get(vacina)
@@ -202,7 +195,6 @@ def detectar_tecnologias(text: str, vacinas: list[str] | None = None) -> list[st
 
 
 def detectar_termos_tecnicos(text: str) -> list[str]:
-    """Lista os termos técnico-científicos presentes no texto."""
     return [nome for nome, pattern in TERMOS_TECNICOS.items() if pattern.search(text or "")]
 
 
@@ -247,7 +239,6 @@ def filtrar_posts(
     stats_json: Path = POSTS_STATS_JSON,
     chunksize: int = 50_000,
 ) -> dict[str, Any]:
-    """Aplica filtros conspiratórios e extrai variáveis de pesquisa a partir dos posts tratados."""
     criar_pastas()
     if not input_csv.exists():
         raise FileNotFoundError(

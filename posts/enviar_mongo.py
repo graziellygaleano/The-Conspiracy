@@ -1,5 +1,3 @@
-"""Envia os posts tratados (JSON) para o MongoDB via upsert."""
-
 from __future__ import annotations
 
 import argparse
@@ -8,7 +6,6 @@ import sys
 from pathlib import Path
 from typing import Any
 
-# Permite rodar direto via `python posts/enviar_mongo.py`
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from config import POSTS_FILTRADOS_JSON, MongoConfig
@@ -20,7 +17,6 @@ def enviar_para_mongo(
     replace_collection: bool = False,
     dry_run: bool = False,
 ) -> dict[str, Any]:
-    """Lê o JSON filtrado e carrega no MongoDB (ou apenas valida se dry_run=True)."""
     if not json_path.exists():
         raise FileNotFoundError(
             f"Arquivo de posts filtrados não encontrado: {json_path}. "

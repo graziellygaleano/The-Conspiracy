@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from analise.correlacao import gerar_analise
+from analise.correlacao import gerar_analise_datamart
 from analise.graficos import gerar_todos_graficos
 from analise.resumo import ler_resumo
 from artigos.baixar_openalex import baixar_artigos
@@ -118,10 +118,10 @@ def test_openalex_download_uses_mocked_pages(tmp_path: Path, monkeypatch: pytest
 
 def test_datamart_and_both_analysis_flows(dados_pipeline: dict[str, Path]) -> None:
     try:
-        import duckdb  # noqa: F401
+        import duckdb
     except ImportError:
         pytest.skip("DuckDB native extension is blocked in this environment")
-    from analise.analise_datamart import executar_analises
+    from analise.correlacao import gerar_analise_datamart
     from etl.load_datamart import construir_datamart
 
     root = dados_pipeline["root"]
@@ -136,21 +136,34 @@ def test_datamart_and_both_analysis_flows(dados_pipeline: dict[str, Path]) -> No
 
     posts = pd.read_json(posts_filtered)
     articles = pd.read_csv(articles_filtered)
-    legacy = gerar_analise(posts, articles)
-    assert len(legacy["weekly"]) > 0
-    assert set(legacy) >= {"correlation", "time_lag", "category_engagement", "top_terms"}
-
     db_path = root / "warehouse.duckdb"
     result = construir_datamart(posts, articles, db_path)
     assert result["table_counts"]["fato_posts"] == 2
     assert result["table_counts"]["fato_artigos"] == 2
-    mart = executar_analises(db_path, root / "tables", root / "figures")
-    assert "q1_correlacao_timelag" in mart
-    assert (root / "tables" / "q1_serie_mensal.csv").exists()
-    assert list((root / "figures").glob("*.png"))
+
+    mart_tables = gerar_analise_datamart(db_path)
+    assert set(mart_tables) >= {
+        "weekly", "correlation", "time_lag",
+        "tecnologias_comparacao", "fabricantes_comparacao",
+        "matriz_categoria_tecnologia", "matriz_categoria_fabricante",
+        "engajamento_termos_tecnicos", "category_engagement",
+    }
+    analise_dir = root / "mart_analise"
+    analise_dir.mkdir()
+    for name, frame in mart_tables.items():
+        frame.to_csv(analise_dir / f"{name}.csv", index=False)
+    graficos = gerar_todos_graficos(analise_dir, root / "mart_graficos")
+    assert len(graficos) == 5
+    assert all(p.exists() and p.stat().st_size > 0 for p in graficos)
 
 
 def test_graph_generation_from_analysis_tables(dados_pipeline: dict[str, Path]) -> None:
+    try:
+        import duckdb
+    except ImportError:
+        pytest.skip("DuckDB native extension is blocked in this environment")
+    from etl.load_datamart import construir_datamart
+
     root = dados_pipeline["root"]
     posts_treated = root / "posts_treated.csv"
     posts_filtered = root / "posts_filtered.json"
@@ -160,7 +173,9 @@ def test_graph_generation_from_analysis_tables(dados_pipeline: dict[str, Path]) 
     filtrar_posts(posts_treated, posts_filtered, root / "posts_stats.json")
     tratar_artigos(dados_pipeline["articles_raw"], articles_treated)
     filtrar_artigos(articles_treated, articles_filtered, root / "articles_stats.json")
-    dfs = gerar_analise(pd.read_json(posts_filtered), pd.read_csv(articles_filtered))
+    db_path = root / "graphs.duckdb"
+    construir_datamart(pd.read_json(posts_filtered), pd.read_csv(articles_filtered), db_path)
+    dfs = gerar_analise_datamart(db_path)
     analysis_dir = root / "analysis"
     analysis_dir.mkdir()
     for name, frame in dfs.items():

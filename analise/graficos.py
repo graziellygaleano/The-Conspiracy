@@ -1,5 +1,3 @@
-"""Gera gráficos (.png) a partir das tabelas de análise em outputs/analise/."""
-
 from __future__ import annotations
 
 import argparse
@@ -180,7 +178,6 @@ def grafico_engajamento(analise_dir: Path, saida_dir: Path) -> Path:
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
 
-    # Painel esquerdo: Com vs. Sem termos técnicos
     nomes = [
         "Com termos técnicos\n(mRNA, spike, VAERS...)" if g == "com_termo_tecnico" else "Teorias genéricas\n(sem termos técnicos)"
         for g in eng["grupo"]
@@ -202,7 +199,6 @@ def grafico_engajamento(analise_dir: Path, saida_dir: Path) -> Path:
     p_val = eng["mannwhitney_p"].iloc[0]
     ax1.set_title(f"Vocabulário Técnico vs. Genérico\n(Mann-Whitney p = {p_val:.4f})", fontweight="bold")
 
-    # Painel direito: Engajamento médio por categoria conspiratória
     rotulos_cat = [_traduzir_categoria(c) for c in cats["category"]]
     b3 = ax2.barh(rotulos_cat, cats["mean_engagement"], color=COR_NEUTRA)
     for barra, qtd in zip(b3, cats["post_count"]):

@@ -1,5 +1,3 @@
-"""Extrai variáveis de pesquisa dos artigos tratados (vacinas, tecnologias, eficácia, tipo de estudo e eixo temático)."""
-
 from __future__ import annotations
 
 import argparse
@@ -137,7 +135,6 @@ def filtrar_artigos(
     output_csv: Path = ARTIGOS_FILTRADOS_CSV,
     stats_json: Path = ARTIGOS_STATS_JSON,
 ) -> dict[str, Any]:
-    """Lê os artigos tratados, extrai variáveis de pesquisa e salva o CSV filtrado e o resumo."""
     criar_pastas()
     if not input_csv.exists():
         raise FileNotFoundError(

@@ -1,10 +1,3 @@
-"""ETL de Carga (Load) para o Data Mart analítico local em DuckDB (Esquema Estrela).
-
-Extrai os posts tratados do MongoDB e os artigos científicos tratados do MySQL
-(com opção `--local` para ler diretamente de `dados/tratados/`), modela as
-tabelas Dimensão, Fato e Ponte em Esquema Estrela e persiste em `the_conspiracy_dm.duckdb`.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -20,7 +13,6 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     import duckdb
 
-# Permite rodar direto via `python etl/load_datamart.py`
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from config import (
@@ -75,7 +67,6 @@ ARTICLE_AXIS_TO_TEMA: dict[str, str] = {
 
 
 def extrair_posts_mongo(cfg: MongoConfig | None = None) -> pd.DataFrame:
-    """Extrai todos os posts tratados da coleção MongoDB."""
     from pymongo import MongoClient
 
     config = cfg or MongoConfig()
@@ -89,7 +80,6 @@ def extrair_posts_mongo(cfg: MongoConfig | None = None) -> pd.DataFrame:
 
 
 def extrair_artigos_mysql(cfg: MySQLConfig | None = None) -> pd.DataFrame:
-    """Extrai todos os artigos científicos da tabela scientific_articles no MySQL."""
     import mysql.connector
 
     config = cfg or MySQLConfig()
@@ -111,7 +101,6 @@ def extrair_artigos_mysql(cfg: MySQLConfig | None = None) -> pd.DataFrame:
 
 
 def extrair_posts_local(path: Path | None = None) -> pd.DataFrame:
-    """Lê somente posts filtrados; dados tratados ainda contêm posts não classificados."""
     candidatos = [path] if path is not None else [POSTS_FILTRADOS_JSON]
     for candidato in candidatos:
         if candidato.exists():
@@ -122,7 +111,6 @@ def extrair_posts_local(path: Path | None = None) -> pd.DataFrame:
 
 
 def extrair_artigos_local(path: Path | None = None) -> pd.DataFrame:
-    """Fallback local: lê artigos filtrados/tratados de `dados/tratados/`."""
     candidatos = [path] if path is not None else [ARTIGOS_FILTRADOS_CSV, ARTIGOS_TRATADOS_CSV]
     for candidato in candidatos:
         if candidato.exists():
@@ -131,7 +119,6 @@ def extrair_artigos_local(path: Path | None = None) -> pd.DataFrame:
 
 
 def _classificar_tema_macro_post(primary_cat: str, text: str) -> str:
-    """Mapeia o tema_macro do post, alinhando temas compartilháveis com artigos."""
     if _RE_MIOCARDITE_SEGURANCA.search(text):
         return "Segurança e Eventos Adversos"
     if primary_cat in POST_CATEGORY_TO_TEMA:
@@ -144,7 +131,6 @@ def _classificar_tema_macro_post(primary_cat: str, text: str) -> str:
 
 
 def _classificar_tema_macro_artigo(thematic_axis: str, title: str, abstract: str, keywords: str) -> str:
-    """Mapeia o tema_macro do artigo científico para a dimensão conformada dim_tema."""
     combined = f"{title} {abstract} {keywords}"
     if thematic_axis == "safety_adverse_events" or _RE_MIOCARDITE_SEGURANCA.search(combined):
         return "Segurança e Eventos Adversos"
@@ -166,7 +152,6 @@ def _resolver_tecnologias_documento(
     tecnologias_explicitas: list[str],
     texto_completo: str,
 ) -> list[tuple[str, str]]:
-    """Retorna lista única de pares (fabricante, plataforma) mencionados no documento."""
     pares: list[tuple[str, str]] = []
     plataformas_cobertas: set[str] = set()
 
@@ -198,7 +183,6 @@ def _resolver_tecnologias_documento(
 
 
 def _construir_dim_tempo(meses: list[str]) -> pd.DataFrame:
-    """Constrói dim_tempo contínua (sem buracos) entre o menor e o maior ano_mes."""
     validos = sorted({m for m in meses if isinstance(m, str) and re.fullmatch(r"\d{4}-\d{2}", m)})
     if not validos:
         return pd.DataFrame(columns=["sk_tempo", "ano_mes", "ano", "mes", "indice_mes"])
@@ -229,7 +213,6 @@ def _filtrar_periodo(
     data_inicio: str | None,
     data_fim: str | None,
 ) -> pd.DataFrame:
-    """Aplica limites inclusivos de data a um conjunto de origem."""
     if df.empty or (data_inicio is None and data_fim is None):
         return df.copy()
 
@@ -247,10 +230,7 @@ def _filtrar_periodo(
 
 
 def _criar_schema_duckdb(con: "duckdb.DuckDBPyConnection") -> None:
-    """Cria as tabelas do Esquema Estrela no DuckDB (DDL idempotente)."""
     con.execute("""
-        DROP TABLE IF EXISTS stg_posts;
-        DROP TABLE IF EXISTS stg_artigos;
         DROP TABLE IF EXISTS ponte_post_tecnologia;
         DROP TABLE IF EXISTS ponte_artigo_tecnologia;
         DROP TABLE IF EXISTS fato_posts;
@@ -335,16 +315,11 @@ def construir_datamart(
     data_inicio: str | None = None,
     data_fim: str | None = None,
 ) -> dict[str, Any]:
-    """Transforma os DataFrames de posts e artigos em Esquema Estrela e persiste no DuckDB."""
     import duckdb
 
-    # Mantém cópias completas das fontes para exportação e conferência da análise
-    # local, além das tabelas dimensionais/fato do esquema estrela.
     posts_origem = _filtrar_periodo(posts_df, ("published_at", "date_day"), data_inicio, data_fim)
     artigos_origem = _filtrar_periodo(artigos_df, ("publication_date",), data_inicio, data_fim)
     if "efficacy_reported" in artigos_origem.columns:
-        # Decimal do MySQL pode ser inferido pelo DuckDB com precisão estreita
-        # antes de encontrar o valor 100.00; FLOAT preserva esse valor no staging.
         artigos_origem["efficacy_reported"] = pd.to_numeric(
             artigos_origem["efficacy_reported"], errors="coerce"
         ).astype("Float64")
@@ -506,14 +481,6 @@ def construir_datamart(
     try:
         _criar_schema_duckdb(con)
         for table_name, frame in [
-            ("stg_posts", posts_origem),
-            ("stg_artigos", artigos_origem),
-        ]:
-            con.register("_tmp_source_df", frame)
-            con.execute(f"CREATE TABLE {table_name} AS SELECT * FROM _tmp_source_df")
-            con.unregister("_tmp_source_df")
-
-        for table_name, frame in [
             ("dim_tempo", dim_tempo_df),
             ("dim_tecnologia", dim_tec_df),
             ("dim_tema", dim_tema_df),
@@ -533,7 +500,6 @@ def construir_datamart(
                 "dim_tempo", "dim_tecnologia", "dim_tema",
                 "fato_posts", "fato_artigos",
                 "ponte_post_tecnologia", "ponte_artigo_tecnologia",
-                "stg_posts", "stg_artigos",
             )
         }
     finally:

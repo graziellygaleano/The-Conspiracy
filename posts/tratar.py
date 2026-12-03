@@ -1,5 +1,3 @@
-"""Tratamento básico da planilha de posts: limpeza, tipagem, datas e remoção de duplicatas."""
-
 from __future__ import annotations
 
 import argparse
@@ -35,7 +33,6 @@ COLUNAS_SAIDA = [
 
 
 def extrair_hashtags(raw_hashtags: Any, text: str) -> list[str]:
-    """Junta hashtags da coluna `hashtags` e do texto, normalizando em minúsculas."""
     tags: list[str] = []
     seen: set[str] = set()
 
@@ -65,7 +62,6 @@ def extrair_hashtags(raw_hashtags: Any, text: str) -> list[str]:
 
 
 def limpar_texto(text: str) -> str:
-    """Remove URLs, menções, entidades HTML e espaços extras."""
     decoded = html.unescape(text or "")
     without_urls = URL_RE.sub(" ", decoded)
     without_mentions = MENTION_RE.sub(" ", without_urls)
@@ -77,7 +73,6 @@ def tratar_posts(
     output_csv: Path = POSTS_TRATADOS_CSV,
     chunksize: int = 50_000,
 ) -> dict[str, Any]:
-    """Lê o CSV bruto de posts, padroniza tipos/datas/texto, remove duplicatas e salva CSV limpo."""
     criar_pastas()
     if not input_csv.exists():
         raise FileNotFoundError(

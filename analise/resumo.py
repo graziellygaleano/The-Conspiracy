@@ -1,12 +1,9 @@
-"""Junta os resumos de posts e artigos em um único arquivo (outputs/resumo_geral.json)."""
-
 from __future__ import annotations
 
 import json
 import sys
 from pathlib import Path
 
-# Permite rodar direto via `python analise/resumo.py`
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from config import ARTIGOS_STATS_JSON, OUTPUTS_DIR, POSTS_STATS_JSON, criar_pastas
